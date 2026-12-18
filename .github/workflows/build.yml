@@ -22,10 +22,15 @@ jobs:
 
       - name: Giai nen file zip trong repo (neu co)
         run: |
-          for z in $(find . -name "*.zip" -not -path "./.git/*"); do
-            echo "Giai nen $z"
-            unzip -oq "$z" -d "unzipped/$(basename "$z" .zip)" || true
+          mkdir -p unzipped
+          i=0
+          find . -name "*.zip" -not -path "./.git/*" -not -path "./unzipped/*" -print0 | while IFS= read -r -d '' z; do
+            i=$((i+1))
+            echo "Giai nen: $z"
+            unzip -oq "$z" -d "unzipped/zip$i"
           done
+          echo "Sau khi giai nen:"
+          find unzipped -maxdepth 3 | head -n 40
 
       - name: Build debug APK
         run: |
